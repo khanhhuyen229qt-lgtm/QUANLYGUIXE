@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tài khoản khách hàng | Parkly</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body{margin:0;background:#f5f7fb;color:#172235;font:15px "DM Sans",Arial,sans-serif}
+        main{max-width:1000px;margin:42px auto;padding:24px}
+        header,.card{background:#fff;border:1px solid #e9edf4;border-radius:15px;padding:22px;margin-bottom:18px;box-shadow:0 10px 30px rgba(32,52,89,.055)}
+        header{display:flex;justify-content:space-between;align-items:center}
+        h1,h2,p{margin-top:0}h1{font:800 25px Manrope,Arial,sans-serif}h2{font:700 17px Manrope,Arial,sans-serif}
+        .muted{color:#718096}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px;border-bottom:1px solid #edf0f5}th{color:#8a97aa;font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+        button{border:0;background:#f1f3f8;border-radius:8px;padding:9px 12px;cursor:pointer;color:#34415a}button:hover{background:#e8edff;color:#3768e5}
+        .vehicle-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}.vehicle{display:flex;align-items:center;gap:16px;padding:15px;border:1px solid #edf0f5;border-radius:12px}.qr{width:120px;height:120px;flex:0 0 120px;display:grid;place-items:center;background:white}.qr img{max-width:100%;height:auto}.vehicle-info strong{display:block;margin-bottom:6px;color:#26354d;font-size:15px}.vehicle-info span{display:block;margin-top:4px;color:#8290a5;font-size:12px}.vehicle-state{display:inline-flex!important;align-items:center;gap:6px;margin-top:9px!important;padding:6px 9px;border-radius:20px;background:#f1f3f7;color:#65738a!important;font-size:10px!important;font-weight:700}.vehicle-state.inside{background:#e9f7f1;color:#21845f!important}
+        @media(max-width:600px){main{margin:12px auto;padding:12px}header{align-items:flex-start;gap:12px}}
+    </style>
+</head>
+<body>
+<main>
+    <header>
+        <div><h1>Xin chào, {{ customer.full_name|default:request.user.username }}</h1><p class="muted">Khu vực dành cho khách hàng</p></div>
+        <form method="post" action="{% url 'dashboard:logout' %}">{% csrf_token %}<button type="submit">Đăng xuất</button></form>
+    </header>
+
+    {% if customer %}
+        <section class="card">
+            <h2>Thông tin tài khoản</h2>
+            <p><strong>Họ tên:</strong> {{ customer.full_name }}</p>
+            <p><strong>Số điện thoại:</strong> {{ customer.phone }}</p>
+            {% if customer.email %}<p><strong>Email:</strong> {{ customer.email }}</p>{% endif %}
+        </section>
+        <section class="card">
+            <h2>Mã QR phương tiện</h2>
+            <p class="muted">Mã QR riêng được lưu cho từng xe. Bạn có thể mở trang này khi cần xuất trình tại bãi.</p>
+            <div class="vehicle-grid">
+                {% for vehicle in vehicles %}
+                    <article class="vehicle">
+                        <div class="qr" data-qr-value="{{ vehicle.qr_code }}" aria-label="Mã QR xe {{ vehicle.license_plate }}"></div>
+                        <div class="vehicle-info"><strong>{{ vehicle.license_plate }}</strong><span>{{ vehicle.get_vehicle_type_display }}</span><span class="vehicle-state{% if vehicle.is_currently_parked %} inside{% endif %}">{{ vehicle.parking_status_label }}</span></div>
+                    </article>
+                {% empty %}<p class="muted">Tài khoản hiện chưa có xe được đăng ký.</p>{% endfor %}
+            </div>
+        </section>
+        <section class="card">
+            <h2>Vé gửi xe của bạn</h2>
+            <div style="overflow-x:auto"><table>
+                <thead><tr><th>Biển số</th><th>Loại vé</th><th>Giờ vào</th><th>Giờ ra</th><th>Trạng thái</th></tr></thead>
+                <tbody>
+                {% for ticket in tickets %}
+                    <tr><td>{{ ticket.vehicle.license_plate }}</td><td>{{ ticket.get_ticket_type_display }}</td><td>{{ ticket.entry_time|date:"H:i d/m/Y" }}</td><td>{{ ticket.exit_time|date:"H:i d/m/Y"|default:"—" }}</td><td>{{ ticket.get_status_display }}</td></tr>
+                {% empty %}<tr><td colspan="5" class="muted">Chưa có vé gửi xe.</td></tr>{% endfor %}
+                </tbody>
+            </table></div>
+        </section>
+    {% else %}
+        <section class="card"><h2>Tài khoản chưa liên kết hồ sơ</h2><p class="muted">Vui lòng liên hệ nhân viên để liên kết tài khoản với hồ sơ khách hàng của bạn.</p></section>
+    {% endif %}
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+    document.querySelectorAll(".qr[data-qr-value]").forEach((element) => {
+        if (window.QRCode) {
+            new QRCode(element, {text: element.dataset.qrValue, width: 120, height: 120, colorDark: "#172541", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M});
+        } else {
+            element.textContent = "Không tải được ảnh QR. Mã xe: " + element.dataset.qrValue;
+        }
+    });
+</script>
+</body>
+</html>

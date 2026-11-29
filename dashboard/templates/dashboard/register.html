@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f5f7fb">
+    <title>Đăng ký khách hàng | Parkly</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root{--ink:#172235;--muted:#8290a5;--line:#e7ebf2;--blue:#3768e5;--navy:#172541;--bg:#f5f7fb}
+        *{box-sizing:border-box}body{min-height:100vh;margin:0;padding:24px;background:var(--bg);color:var(--ink);font:14px "DM Sans",sans-serif;display:grid;place-items:center}
+        .shell{width:min(100%,1000px);display:grid;grid-template-columns:.82fr 1.18fr;background:#fff;border:1px solid #edf0f5;border-radius:22px;overflow:hidden;box-shadow:0 24px 70px #1b2e521f}
+        .welcome{padding:42px;background:linear-gradient(150deg,#1d3155,#172541 60%,#14213a);color:white;display:flex;flex-direction:column;justify-content:space-between}
+        .brand{display:flex;align-items:center;gap:11px;color:white;text-decoration:none;font:800 18px Manrope,sans-serif;letter-spacing:-.4px}.mark{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(140deg,#658cff,#3970f4);font-size:18px}.brand small{display:block;margin-top:2px;color:#94a5bf;font:600 9px "DM Sans",sans-serif;letter-spacing:1.5px}
+        .welcome-copy{padding:70px 0}.eyebrow{color:#a9bdff;font-size:10px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase}.welcome h1{max-width:340px;margin:16px 0 12px;font:800 33px/1.2 Manrope,sans-serif;letter-spacing:-1px}.welcome p{max-width:320px;color:#b4c0d4;font-size:13px;line-height:1.8}.foot{color:#8495b1;font-size:11px}
+        .form-side{padding:38px clamp(24px,5vw,58px)}.form-side h2{margin:0 0 7px;font:800 25px Manrope,sans-serif;letter-spacing:-.6px}.intro{margin:0 0 22px;color:var(--muted);font-size:13px}
+        .grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.field{margin-bottom:14px}.field.full{grid-column:1/-1}.field label{display:block;margin-bottom:7px;color:#39465b;font-size:12px;font-weight:700}.field input,.field select{width:100%;height:44px;padding:0 12px;border:1px solid var(--line);border-radius:9px;background:#fbfcfe;color:var(--ink);font:inherit;outline:none}.field input:focus,.field select:focus{border-color:#7090f0;background:#fff;box-shadow:0 0 0 4px #3768e517}.errors{margin:6px 0 0;padding:0;list-style:none;color:#ae4949;font-size:11px;line-height:1.5}.non-field{margin:0 0 14px;padding:11px 12px;border:1px solid #f4d8d8;border-radius:9px;background:#fff5f5;color:#a84747;font-size:12px}.notice{margin:0 0 14px;padding:11px 12px;border:1px solid #f4dfb5;border-radius:9px;background:#fff8eb;color:#84642f;font-size:12px;line-height:1.5}.submit{width:100%;height:47px;margin-top:5px;border:0;border-radius:9px;background:linear-gradient(135deg,#4775ed,#3261d8);color:white;font-weight:700;cursor:pointer}.submit:hover{filter:brightness(1.04)}.signin{text-align:center;margin:18px 0 0;color:var(--muted);font-size:12px}.signin a{color:var(--blue);font-weight:700;text-decoration:none}.signin a:hover{text-decoration:underline}
+        @media(max-width:700px){body{padding:12px}.shell{max-width:520px;grid-template-columns:1fr}.welcome{display:none}.form-side{padding:30px 24px}.grid{grid-template-columns:1fr 1fr}}
+        @media(max-width:420px){.grid{grid-template-columns:1fr}.field.full{grid-column:auto}}
+    </style>
+</head>
+<body>
+<main class="shell">
+    <aside class="welcome">
+        <a class="brand" href="{% url 'dashboard:login' %}"><span class="mark">P</span><span>PARKLY<small>PARKING MANAGEMENT</small></span></a>
+        <div class="welcome-copy"><div class="eyebrow">Tạo tài khoản mới</div><h1>Bắt đầu gửi xe thuận tiện hơn.</h1><p>Đăng ký thông tin của bạn và phương tiện để nhận mã QR riêng cho xe.</p></div>
+        <div class="foot">Parkly · Hệ thống quản lý bãi giữ xe</div>
+    </aside>
+    <section class="form-side">
+        <h2>Đăng ký khách hàng</h2>
+        <p class="intro">Mã QR sẽ được tạo sau khi bạn đăng ký thành công.</p>
+        {% if messages %}{% for message in messages %}<div class="notice" role="status">{{ message }}</div>{% endfor %}{% endif %}
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}<div class="non-field">{{ form.non_field_errors }}</div>{% endif %}
+            <div class="grid">
+                <div class="field full"><label for="id_full_name">Họ và tên</label>{{ form.full_name }}{{ form.full_name.errors }}</div>
+                <div class="field"><label for="id_phone">Số điện thoại</label>{{ form.phone }}{{ form.phone.errors }}</div>
+                <div class="field"><label for="id_license_plate">Biển số xe</label>{{ form.license_plate }}{{ form.license_plate.errors }}</div>
+                <div class="field full"><label for="id_vehicle_type">Loại xe</label>{{ form.vehicle_type }}{{ form.vehicle_type.errors }}</div>
+                <div class="field"><label for="id_password">Mật khẩu</label>{{ form.password }}{{ form.password.errors }}</div>
+                <div class="field"><label for="id_confirm_password">Nhập lại mật khẩu</label>{{ form.confirm_password }}{{ form.confirm_password.errors }}</div>
+            </div>
+            <button class="submit" type="submit">Tạo tài khoản</button>
+        </form>
+        <p class="signin">Đã có tài khoản? <a href="{% url 'dashboard:login' %}">Đăng nhập</a></p>
+    </section>
+</main>
+</body>
+</html>
