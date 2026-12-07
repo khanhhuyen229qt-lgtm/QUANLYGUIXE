@@ -7,8 +7,9 @@ app_name = 'dashboard'
 urlpatterns = [
     path('login/', views.login_view, name='login'),
     path('register/', views.register_customer, name='register'),
-    path('staff/scan/', views.staff_scan, name='staff_scan'),
+    path('staff/scan/', views.StaffScanView.as_view(), name='staff_scan'),
     path('customer/', views.customer_portal, name='customer_portal'),
+    path('staff/subscriptions/', views.SubscriptionRegisterView.as_view(), name='subscriptions'),
 
     path('logout/', views.logout_view, name='logout'),
 

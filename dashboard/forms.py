@@ -8,7 +8,7 @@ from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError
 
-from parking.models import Customer, Vehicle
+from parking.models import Customer, Vehicle,SubscriptionPlan,Subscription
 from .roles import CUSTOMER_GROUP
 
 
@@ -110,3 +110,22 @@ class CustomerRegistrationForm(forms.Form):
                 "Số điện thoại hoặc biển số xe đã được tài khoản khác đăng ký."
             )
         return user
+
+class SubscriptionForm(forms.Form):
+    license_plate = forms.CharField(max_length=20, label="Biển số xe")
+    plan = forms.ModelChoiceField(
+        queryset=SubscriptionPlan.objects.filter(is_active=True), label="Gói thẻ"
+    )
+
+    def clean(self):
+        data = super().clean()
+        plate, plan = data.get("license_plate"), data.get("plan")
+        if not plate or not plan:
+            return data
+        vehicle = Vehicle.objects.filter(license_plate__iexact=plate.strip()).first()
+        if vehicle is None:
+            raise forms.ValidationError("Biển số này chưa được đăng ký trong hệ thống.")
+        if plan.vehicle_type != vehicle.vehicle_type:
+            raise forms.ValidationError("Gói này không áp dụng cho loại xe này.")
+        data["vehicle"] = vehicle
+        return data

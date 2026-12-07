@@ -40,7 +40,7 @@
                 {% for vehicle in vehicles %}
                     <article class="vehicle">
                         <div class="qr" data-qr-value="{{ vehicle.qr_code }}" aria-label="Mã QR xe {{ vehicle.license_plate }}"></div>
-                        <div class="vehicle-info"><strong>{{ vehicle.license_plate }}</strong><span>{{ vehicle.get_vehicle_type_display }}</span><span class="vehicle-state{% if vehicle.is_currently_parked %} inside{% endif %}">{{ vehicle.parking_status_label }}</span></div>
+                        <div class="vehicle-info"><strong>{{ vehicle.license_plate }}</strong><span>{{ vehicle.get_vehicle_type_display }}</span><span class="vehicle-state{% if vehicle.is_currently_parked %} inside{% endif %}">{{ vehicle.parking_status_label }}</span>{% if vehicle.is_currently_parked and vehicle.latest_ticket.slot %}<span><strong style="display:inline;font-size:12px">Vị trí đỗ:</strong> {{ vehicle.latest_ticket.slot.zone.zone_name }} · Chỗ {{ vehicle.latest_ticket.slot.code }}</span>{% endif %}</div>
                     </article>
                 {% empty %}<p class="muted">Tài khoản hiện chưa có xe được đăng ký.</p>{% endfor %}
             </div>
@@ -48,11 +48,11 @@
         <section class="card">
             <h2>Vé gửi xe của bạn</h2>
             <div style="overflow-x:auto"><table>
-                <thead><tr><th>Biển số</th><th>Loại vé</th><th>Giờ vào</th><th>Giờ ra</th><th>Trạng thái</th></tr></thead>
+                <thead><tr><th>Biển số</th><th>Loại vé</th><th>Khu vực đỗ</th><th>Giờ vào</th><th>Giờ ra</th><th>Trạng thái</th></tr></thead>
                 <tbody>
                 {% for ticket in tickets %}
-                    <tr><td>{{ ticket.vehicle.license_plate }}</td><td>{{ ticket.get_ticket_type_display }}</td><td>{{ ticket.entry_time|date:"H:i d/m/Y" }}</td><td>{{ ticket.exit_time|date:"H:i d/m/Y"|default:"—" }}</td><td>{{ ticket.get_status_display }}</td></tr>
-                {% empty %}<tr><td colspan="5" class="muted">Chưa có vé gửi xe.</td></tr>{% endfor %}
+                    <tr><td>{{ ticket.vehicle.license_plate }}</td><td>{{ ticket.get_ticket_type_display }}</td><td>{% if ticket.slot %}{{ ticket.slot.zone.zone_name }} · {{ ticket.slot.code }}{% else %}—{% endif %}</td><td>{{ ticket.entry_time|date:"H:i d/m/Y" }}</td><td>{{ ticket.exit_time|date:"H:i d/m/Y"|default:"—" }}</td><td>{{ ticket.get_status_display }}</td></tr>
+                {% empty %}<tr><td colspan="6" class="muted">Chưa có vé gửi xe.</td></tr>{% endfor %}
                 </tbody>
             </table></div>
         </section>

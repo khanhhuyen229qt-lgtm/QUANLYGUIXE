@@ -67,27 +67,34 @@
                     <div class="info-item"><span>Số điện thoại</span><strong>{{ vehicle.customer.phone }}</strong></div>
                 </div>
                 <div class="parking-status {{ parking_status_class }}"><span>Trạng thái gửi xe</span>{{ parking_status }}</div>
-                {% if active_tickets %}
-                    <form class="action-form" method="post">
+{% for ticket in active_tickets %}{% if ticket.slot %}
+    <div class="info-item" style="margin-top:12px"><span>Vị trí đỗ</span><strong>{{ ticket.slot.zone.zone_name }} · Chỗ {{ ticket.slot.code }}</strong></div>
+{% endif %}{% endfor %}
+{% if active_tickets %}
+    <form class="action-form" method="post">
                         {% csrf_token %}<input type="hidden" name="qr_code" value="{{ scanned_code }}">
                         <button class="button exit" type="submit" name="action" value="exit"><i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i> Ghi nhận xe ra khỏi bãi</button>
                     </form>
                 {% else %}
                     <form class="action-form" method="post">
                         {% csrf_token %}<input type="hidden" name="qr_code" value="{{ scanned_code }}">
-                        <select name="ticket_type" aria-label="Loại vé gửi xe" required>
-                            {% for value,label in ticket_types %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
-                        </select>
                         <button class="button" type="submit" name="action" value="entry"><i class="fa-solid fa-arrow-right-to-bracket" aria-hidden="true"></i> Ghi nhận xe vào bãi</button>
                     </form>
                 {% endif %}
                 <div class="ticket">
                     <strong>{% if active_tickets %}Lượt gửi đang hoạt động{% else %}Lượt gửi gần nhất{% endif %}</strong>
                     {% if active_tickets %}
-                        {% for ticket in active_tickets %}<div>{{ ticket.get_ticket_type_display }} · vào {{ ticket.entry_time|date:"H:i d/m/Y" }}</div>{% endfor %}
-                    {% elif latest_ticket %}
-                        <div>{{ latest_ticket.get_ticket_type_display }} · vào {{ latest_ticket.entry_time|date:"H:i d/m/Y" }} · ra {{ latest_ticket.exit_time|date:"H:i d/m/Y"|default:"—" }}</div>
-                    {% else %}<span class="notice">Xe chưa có lượt gửi nào.</span>{% endif %}
+    {% for ticket in active_tickets %}
+        <div>{{ ticket.get_ticket_type_display }} · vào {{ ticket.entry_time|date:"H:i d/m/Y" }}</div>
+        <div>
+            <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+            {% if ticket.slot %}Khu {{ ticket.slot.zone.zone_name }} · Chỗ {{ ticket.slot.code }}{% else %}Chưa gán chỗ{% endif %}
+        </div>
+    {% endfor %}
+{% elif latest_ticket %}
+    <div>{{ latest_ticket.get_ticket_type_display }} · vào {{ latest_ticket.entry_time|date:"H:i d/m/Y" }} · ra {{ latest_ticket.exit_time|date:"H:i d/m/Y"|default:"—" }}</div>
+    {% if latest_ticket.slot %}<div>Đã đỗ tại {{ latest_ticket.slot.zone.zone_name }} · Chỗ {{ latest_ticket.slot.code }}</div>{% endif %}
+{% else %}<span class="notice">Xe chưa có lượt gửi nào.</span>{% endif %}
                 </div>
             {% elif not scan_error %}
                 <div class="empty-state"><i class="fa-solid fa-qrcode" aria-hidden="true"></i>Thông tin xe sẽ hiện ở đây sau khi quét mã.</div>
