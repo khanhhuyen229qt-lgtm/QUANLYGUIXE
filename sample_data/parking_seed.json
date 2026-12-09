@@ -1,0 +1,224 @@
+[
+{
+  "model": "auth.user",
+  "pk": "6b180c2d3cca919bc915a0ec",
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$gdmJjeRiws4Yq2xduBpJ9p$8UkSuvQbGdvV87nGfL9HqmiSoMJ18Q0AyQ65bg/iK2c=",
+    "last_login": "2026-12-08T13:56:46.996Z",
+    "is_superuser": true,
+    "username": "ryan",
+    "first_name": "",
+    "last_name": "",
+    "email": "",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2026-12-08T13:54:52.804Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "auth.group",
+  "pk": "6b1809c725f16a93fb73be18",
+  "fields": {
+    "name": "Admin",
+    "permissions": []
+  }
+},
+{
+  "model": "auth.group",
+  "pk": "6b1809c725f16a93fb73be19",
+  "fields": {
+    "name": "NhanVien",
+    "permissions": []
+  }
+},
+{
+  "model": "auth.group",
+  "pk": "6b1809c725f16a93fb73be1a",
+  "fields": {
+    "name": "KhachHang",
+    "permissions": []
+  }
+},
+{
+  "model": "parking.customer",
+  "pk": "6b18fac47b6a6999260b037d",
+  "fields": {
+    "user": null,
+    "full_name": "A",
+    "phone": "0123456789",
+    "email": "clone1@gmail.com",
+    "address": "180 Cao Lỗ",
+    "created_at": "2026-12-09T06:52:52.714Z"
+  }
+},
+{
+  "model": "parking.customer",
+  "pk": "6b18faea7b6a6999260b037f",
+  "fields": {
+    "user": null,
+    "full_name": "B",
+    "phone": "0987654321",
+    "email": "clone2@gmail.com",
+    "address": "190 Cao Lỗ",
+    "created_at": "2026-12-09T06:53:30.023Z"
+  }
+},
+{
+  "model": "parking.customer",
+  "pk": "6b18fb137b6a6999260b0381",
+  "fields": {
+    "user": null,
+    "full_name": "C",
+    "phone": "0546372819",
+    "email": "clone3@gmail.com",
+    "address": "200 Cao Lỗ",
+    "created_at": "2026-12-09T06:54:11.070Z"
+  }
+},
+{
+  "model": "parking.vehicle",
+  "pk": "6b18fcc07b6a6999260b0391",
+  "fields": {
+    "customer": "6b18fac47b6a6999260b037d",
+    "license_plate": "59A1-11111",
+    "vehicle_type": "car",
+    "qr_code": "1",
+    "created_at": "2026-12-09T07:01:20.424Z"
+  }
+},
+{
+  "model": "parking.vehicle",
+  "pk": "6b18fcd17b6a6999260b0393",
+  "fields": {
+    "customer": "6b18faea7b6a6999260b037f",
+    "license_plate": "59A1-22222",
+    "vehicle_type": "motorbike",
+    "qr_code": "2",
+    "created_at": "2026-12-09T07:01:37.688Z"
+  }
+},
+{
+  "model": "parking.vehicle",
+  "pk": "6b18fce17b6a6999260b0395",
+  "fields": {
+    "customer": "6b18fb137b6a6999260b0381",
+    "license_plate": "59A1-33333",
+    "vehicle_type": "bicycle",
+    "qr_code": "3",
+    "created_at": "2026-12-09T07:01:53.735Z"
+  }
+},
+{
+  "model": "parking.parkingzone",
+  "pk": "6b18fb2f7b6a6999260b0383",
+  "fields": {
+    "zone_name": "Block A1",
+    "vehicle_type": "car",
+    "description": "5000",
+    "is_active": true,
+    "is_subscription_zone": false
+  }
+},
+{
+  "model": "parking.parkingzone",
+  "pk": "6b18fb647b6a6999260b0387",
+  "fields": {
+    "zone_name": "Block A2",
+    "vehicle_type": "motorbike",
+    "description": "5000",
+    "is_active": true,
+    "is_subscription_zone": false
+  }
+},
+{
+  "model": "parking.parkingzone",
+  "pk": "6b18fc687b6a6999260b038b",
+  "fields": {
+    "zone_name": "Block A3",
+    "vehicle_type": "bicycle",
+    "description": "50",
+    "is_active": true,
+    "is_subscription_zone": false
+  }
+},
+{
+  "model": "parking.parkingslot",
+  "pk": "6b18fb517b6a6999260b0385",
+  "fields": {
+    "zone": "6b18fb2f7b6a6999260b0383",
+    "code": "B-A1",
+    "status": "available"
+  }
+},
+{
+  "model": "parking.parkingslot",
+  "pk": "6b18fc4b7b6a6999260b0389",
+  "fields": {
+    "zone": "6b18fb647b6a6999260b0387",
+    "code": "B-A2",
+    "status": "occupied"
+  }
+},
+{
+  "model": "parking.parkingslot",
+  "pk": "6b18fc717b6a6999260b038d",
+  "fields": {
+    "zone": "6b18fc687b6a6999260b038b",
+    "code": "B-A3",
+    "status": "occupied"
+  }
+},
+{
+  "model": "parking.subscriptionplan",
+  "pk": "6b18fc987b6a6999260b038f",
+  "fields": {
+    "name": "A",
+    "plan_type": "monthly",
+    "vehicle_type": "motorbike",
+    "duration_days": 30,
+    "price": "50000",
+    "is_active": true
+  }
+},
+{
+  "model": "parking.parkingticket",
+  "pk": "6b18fe657b6a6999260b03a2",
+  "fields": {
+    "vehicle": "6b18fcc07b6a6999260b0391",
+    "ticket_type": "monthly",
+    "entry_time": "2026-12-09T07:08:21.123Z",
+    "exit_time": "2026-12-09T07:08:15Z",
+    "status": "inside",
+    "slot": "6b18fb517b6a6999260b0385",
+    "subscription": null
+  }
+},
+{
+  "model": "parking.parkingticket",
+  "pk": "6b18fe807b6a6999260b03a4",
+  "fields": {
+    "vehicle": "6b18fcd17b6a6999260b0393",
+    "ticket_type": "daily",
+    "entry_time": "2024-10-15T07:08:48Z",
+    "exit_time": null,
+    "status": "inside",
+    "slot": "6b18fc4b7b6a6999260b0389",
+    "subscription": null
+  }
+},
+{
+  "model": "parking.parkingticket",
+  "pk": "6b18fea27b6a6999260b03a6",
+  "fields": {
+    "vehicle": "6b18fce17b6a6999260b0395",
+    "ticket_type": "daily",
+    "entry_time": "2026-12-09T07:09:22.988Z",
+    "exit_time": "2026-12-07T17:00:00Z",
+    "status": "inside",
+    "slot": "6b18fc717b6a6999260b038d",
+    "subscription": null
+  }
+}
+]

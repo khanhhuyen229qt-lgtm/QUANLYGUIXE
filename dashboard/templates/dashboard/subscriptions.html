@@ -1,0 +1,138 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thẻ tuần / tháng | Parkly</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root{--ink:#172235;--muted:#8290a5;--line:#e9edf4;--blue:#3768e5;--navy:#172541;--surface:#fff;--bg:#f5f7fb;--green:#15966b;--red:#b64c4c;--shadow:0 10px 30px rgba(32,52,89,.055)}
+        *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"DM Sans",sans-serif;font-size:14px}button,a,input,select{font:inherit}a{color:inherit;text-decoration:none}
+        /* Sidebar + topbar: copy từ index.html */
+        .sidebar{position:fixed;inset:0 auto 0 0;width:248px;background:var(--navy);color:#c8d1e1;padding:25px 16px;display:flex;flex-direction:column;z-index:5}.brand{display:flex;align-items:center;gap:12px;padding:0 12px 30px;color:#fff;font:800 19px Manrope,sans-serif;letter-spacing:-.5px}.brand-mark{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;color:#fff;background:linear-gradient(140deg,#658cff,#3970f4);box-shadow:0 7px 17px #3768e555}.brand small{display:block;color:#94a5bf;font:500 10px "DM Sans",sans-serif;letter-spacing:1.5px;margin-top:2px}.nav-label{padding:17px 12px 9px;color:#7f91ae;font-size:10px;font-weight:700;letter-spacing:1.3px;text-transform:uppercase}.nav-link{display:flex;align-items:center;gap:13px;padding:11px 13px;border-radius:10px;color:#aebbd0;margin:2px 0;transition:.18s}.nav-link i{width:17px;text-align:center;font-size:14px}.nav-link:hover{background:#ffffff10;color:#fff}.nav-link.active{background:#3b68d5;color:white;box-shadow:0 7px 17px #0a173747}.sidebar-bottom{margin-top:auto}.help-card{margin:14px 4px 18px;padding:14px;border:1px solid #ffffff18;border-radius:12px;background:#ffffff08}.help-card strong{display:block;color:#edf2fb;font-size:12px;margin-bottom:5px}.help-card span{display:block;color:#9caec7;font-size:11px;line-height:1.55}
+        .workspace{margin-left:248px;min-height:100vh}.topbar{height:75px;background:#ffffffd9;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 38px;position:sticky;top:0;z-index:3;backdrop-filter:blur(12px)}.crumb{color:var(--muted);font-size:13px}.crumb strong{color:var(--ink);font-weight:700}.top-actions,.profile{display:flex;align-items:center}.top-actions{gap:18px}.date-pill{color:#65738a;font-size:12px;background:#f5f7fa;border:1px solid var(--line);border-radius:9px;padding:9px 12px}.date-pill i{margin-right:7px;color:var(--blue)}.profile{gap:10px;padding-left:17px;border-left:1px solid var(--line)}.avatar{width:36px;height:36px;border-radius:12px;background:#e8edff;color:#3c62cd;display:grid;place-items:center;font-weight:800}.profile-name{font-size:13px;font-weight:700}.profile-role{color:var(--muted);font-size:11px;margin-top:2px}.logout{border:0;background:transparent;color:#8b97aa;padding:8px;cursor:pointer}.logout:hover{color:#e05252}
+        .content{max-width:1420px;margin:0 auto;padding:34px 38px 48px}.heading{margin-bottom:26px}.eyebrow{font-size:11px;color:var(--blue);font-weight:800;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:8px}.heading h1{font:800 26px Manrope,sans-serif;letter-spacing:-.7px;margin:0 0 7px}.heading p{color:var(--muted);margin:0;font-size:13px}
+        .card{background:var(--surface);border:1px solid #edf0f5;border-radius:15px;box-shadow:var(--shadow)}.panel{padding:20px 21px}.panel-title{font:700 15px Manrope,sans-serif;margin:0}.panel-subtitle{font-size:11px;color:var(--muted);margin:5px 0 17px}
+        .grid{display:grid;grid-template-columns:minmax(280px,.8fr) minmax(0,1.7fr);gap:18px;align-items:start}
+        .table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:560px}th{text-align:left;color:#9aa5b5;font-size:10px;letter-spacing:.65px;text-transform:uppercase;font-weight:700;padding:10px 9px;border-bottom:1px solid var(--line)}td{padding:13px 9px;border-bottom:1px solid #f0f2f6;font-size:12px;color:#536176}tbody tr:last-child td{border-bottom:0}.plate{font-weight:800;color:#26354d;letter-spacing:.3px}
+        .badge{display:inline-flex;align-items:center;gap:6px;border-radius:20px;padding:5px 9px;font-size:10px;font-weight:700;white-space:nowrap}.badge:before{content:"";width:5px;height:5px;border-radius:50%}.badge.ok{background:#eaf7f1;color:#21845f}.badge.ok:before{background:#2ca779}.badge.wait{background:#fff4e4;color:#b9731a}.badge.wait:before{background:#dc8b25}.badge.off{background:#f1f3f7;color:#65738a}.badge.off:before{background:#9aa5b5}
+        .empty{text-align:center;padding:35px 15px;color:#92a0b2}.empty i{font-size:22px;color:#c5cfdd;display:block;margin-bottom:9px}.empty p{margin:0}
+        /* Form + thông báo */
+        .field{margin-bottom:15px}.field label{display:block;margin-bottom:7px;color:#39465b;font-size:12px;font-weight:700}.field input,.field select{width:100%;height:43px;padding:0 12px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);outline:none}.field input:focus,.field select:focus{border-color:#7090f0;box-shadow:0 0 0 3px #3768e517}
+        .button{width:100%;min-height:43px;border:0;border-radius:9px;background:var(--blue);color:#fff;font-weight:700;cursor:pointer}.button:hover{background:#2f5acb}
+        .alert{margin:0 0 14px;padding:11px 12px;border-radius:9px;font-size:12px;line-height:1.5}.alert.success{background:#e9f7f1;border:1px solid #c9ebdc;color:#21845f}.alert.error{background:#fff5f5;border:1px solid #f1d0d0;color:var(--red)}.alert.warning,.alert.info{background:#fff8eb;border:1px solid #f4dfb5;color:#84642f}
+        .footer{color:#a6afbd;text-align:center;font-size:10px;padding:27px 0 0}
+        @media(max-width:1050px){.sidebar{width:218px}.workspace{margin-left:218px}.content{padding:28px 24px}.topbar{padding:0 24px}.grid{grid-template-columns:1fr}}
+        @media(max-width:700px){.sidebar{position:static;width:auto;height:auto;padding:12px 15px;display:block}.brand{padding:0 4px 12px}.sidebar .nav-label,.sidebar nav,.sidebar-bottom{display:none}.workspace{margin:0}.topbar{height:59px;padding:0 17px}.date-pill{display:none}.content{padding:25px 16px}.heading h1{font-size:22px}.panel{padding:16px 13px}.profile-name{max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+    </style>
+</head>
+<body>
+<aside class="sidebar">
+    <a class="brand" href="{% url 'dashboard:index' %}">
+        <span class="brand-mark"><i class="fa-solid fa-square-parking"></i></span>
+        <span>PARKLY<small>PARKING MANAGEMENT</small></span>
+    </a>
+    <div class="nav-label">Không gian làm việc</div>
+    <nav>
+        <a class="nav-link" href="{% url 'dashboard:index' %}"><i class="fa-solid fa-chart-pie"></i> Tổng quan</a>
+        <a class="nav-link" href="{% url 'dashboard:staff_scan' %}"><i class="fa-solid fa-right-left"></i> Xe vào / ra</a>
+    </nav>
+    <div class="nav-label">Quản lý</div>
+    <nav>
+        <a class="nav-link" href="#customers"><i class="fa-solid fa-users"></i> Khách hàng</a>
+        <a class="nav-link" href="#vehicles"><i class="fa-solid fa-car-side"></i> Phương tiện</a>
+        <a class="nav-link" href="#tickets"><i class="fa-solid fa-ticket"></i> Vé gửi xe</a>
+        {% if can_scan %}<a class="nav-link active" href="{% url 'dashboard:subscriptions' %}"><i class="fa-solid fa-id-card"></i> Thẻ tuần / tháng</a>{% endif %}
+        {% if can_scan %}<a class="nav-link" href="{% url 'dashboard:staff_scan' %}"><i class="fa-solid fa-qrcode"></i> Quét mã QR</a>{% endif %}
+        {% if is_admin %}<a class="nav-link" href="{% url 'admin:index' %}"><i class="fa-solid fa-user-shield"></i> Quản trị hệ thống</a>{% endif %}
+    </nav>
+    <div class="sidebar-bottom">
+        <div class="help-card"><strong><i class="fa-regular fa-lightbulb"></i> Bảng điều khiển</strong><span>Theo dõi tình hình hoạt động bãi xe của bạn tại đây.</span></div>
+        <nav><a class="nav-link" href="#settings"><i class="fa-solid fa-gear"></i> Cài đặt</a></nav>
+    </div>
+</aside>
+
+<div class="workspace">
+    <header class="topbar">
+        <div class="crumb">Trang chủ <span style="padding:0 7px;color:#c2cad5">/</span> <strong>Thẻ tuần / tháng</strong></div>
+        <div class="top-actions">
+            <div class="date-pill"><i class="fa-regular fa-calendar"></i>{{ today|date:"d/m/Y" }}</div>
+            <div class="profile">
+                <div class="avatar">{{ request.user.username|first|upper }}</div>
+                <div><div class="profile-name">{{ request.user.get_full_name|default:request.user.username }}</div><div class="profile-role">{{ user_role }}</div></div>
+                <form method="POST" action="{% url 'dashboard:logout' %}">{% csrf_token %}<button class="logout" type="submit" aria-label="Đăng xuất" title="Đăng xuất"><i class="fa-solid fa-arrow-right-from-bracket"></i></button></form>
+            </div>
+        </div>
+    </header>
+
+    <main class="content">
+        <section class="heading">
+            <div class="eyebrow">Quản lý</div>
+            <h1>Thẻ tuần / tháng</h1>
+            <p>Đăng ký thẻ mới hoặc gia hạn cho xe. Thẻ còn hạn sẽ được nối tiếp ngày hết hạn.</p>
+        </section>
+
+        <section class="grid">
+            <article class="card panel">
+                <h2 class="panel-title">Đăng ký / Gia hạn</h2>
+                <div class="panel-subtitle">Nhập biển số và chọn gói thẻ</div>
+
+                {% for message in messages %}
+                    <div class="alert {{ message.tags }}" role="status">{{ message }}</div>
+                {% endfor %}
+                {% if form.non_field_errors %}
+                    <div class="alert error"><i class="fa-solid fa-circle-exclamation"></i> {{ form.non_field_errors|join:" " }}</div>
+                {% endif %}
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    <div class="field">
+                        <label for="{{ form.license_plate.id_for_label }}">{{ form.license_plate.label }}</label>
+                        {{ form.license_plate }}
+                        {% for error in form.license_plate.errors %}<div class="alert error" style="margin-top:7px">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="field">
+                        <label for="{{ form.plan.id_for_label }}">{{ form.plan.label }}</label>
+                        {{ form.plan }}
+                        {% for error in form.plan.errors %}<div class="alert error" style="margin-top:7px">{{ error }}</div>{% endfor %}
+                    </div>
+                    <button class="button" type="submit"><i class="fa-solid fa-id-card"></i> Đăng ký / Gia hạn</button>
+                </form>
+            </article>
+
+            <article class="card panel">
+                <h2 class="panel-title">Thẻ gần đây</h2>
+                <div class="panel-subtitle">30 lượt đăng ký / gia hạn mới nhất</div>
+                <div class="table-wrap"><table>
+                    <thead><tr><th>Biển số</th><th>Gói</th><th>Bắt đầu</th><th>Hết hạn</th><th>Đã thu</th><th>Trạng thái</th></tr></thead>
+                    <tbody>
+                    {% for sub in subscriptions %}
+                        <tr>
+                            <td class="plate">{{ sub.vehicle.license_plate }}</td>
+                            <td>{{ sub.plan.name }}</td>
+                            <td>{{ sub.start_date|date:"d/m/Y" }}</td>
+                            <td>{{ sub.end_date|date:"d/m/Y" }}</td>
+                            <td>{{ sub.price_paid|floatformat:"0g" }}đ</td>
+                            <td>
+                                {% if sub.status != "active" %}<span class="badge off">Đã hủy</span>
+                                {% elif sub.end_date < today %}<span class="badge off">Hết hạn</span>
+                                {% elif sub.start_date > today %}<span class="badge wait">Chưa bắt đầu</span>
+                                {% else %}<span class="badge ok">Còn hạn</span>{% endif %}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="6"><div class="empty"><i class="fa-solid fa-id-card"></i><p>Chưa có thẻ nào được đăng ký.</p></div></td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table></div>
+            </article>
+        </section>
+        <div class="footer">Parkly · Hệ thống quản lý bãi giữ xe</div>
+    </main>
+</div>
+</body>
+</html>

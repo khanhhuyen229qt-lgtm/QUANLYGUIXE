@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f5f7fb">
+    <title>Quét mã QR | Parkly</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root{--ink:#172235;--muted:#8290a5;--line:#e9edf4;--blue:#3768e5;--navy:#172541;--bg:#f5f7fb;--green:#15966b;--red:#b64c4c}
+        *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px "DM Sans",sans-serif}
+        .topbar{height:68px;padding:0 max(20px,calc((100vw - 1060px)/2));display:flex;align-items:center;justify-content:space-between;background:#fff;border-bottom:1px solid var(--line)}
+        .brand{display:flex;align-items:center;gap:10px;color:var(--navy);text-decoration:none;font:800 17px Manrope,sans-serif}.brand-mark{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;background:linear-gradient(140deg,#658cff,#3970f4)}
+        .identity{color:var(--muted);font-size:12px}.identity strong{color:var(--ink);margin-right:8px}
+        main{max-width:1060px;margin:34px auto;padding:0 20px}.heading{margin-bottom:22px}.eyebrow{margin-bottom:7px;color:var(--blue);font-size:10px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase}.heading h1{margin:0 0 7px;font:800 25px Manrope,sans-serif;letter-spacing:-.5px}.heading p{margin:0;color:var(--muted);font-size:13px}
+        .grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(300px,.9fr);gap:18px;align-items:start}.card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:22px;box-shadow:0 10px 30px rgba(32,52,89,.055)}.card h2{margin:0 0 7px;font:700 16px Manrope,sans-serif}.sub{margin:0 0 18px;color:var(--muted);font-size:12px;line-height:1.6}
+        .camera-box{min-height:110px;border:1px dashed #ccd5e4;border-radius:12px;padding:15px;background:#fafbfe}.camera-actions{display:flex;gap:9px;flex-wrap:wrap}.button{min-height:42px;padding:0 14px;border:0;border-radius:9px;background:var(--blue);color:#fff;font-weight:700;cursor:pointer}.button.secondary{background:#edf2ff;color:#365fca}.button:disabled{opacity:.55;cursor:not-allowed}#camera-reader{width:100%;max-width:440px;margin:14px auto 0}#camera-reader video{border-radius:10px}.notice{margin:14px 0 0;color:#7c8ba1;font-size:11px;line-height:1.6}.notice.warning{padding:10px 12px;border-radius:9px;background:#fff7e9;color:#8a6429}.file-picker{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}.file-label{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 14px;border:1px solid var(--line);border-radius:9px;background:#fff;color:#52627a;font-weight:700;cursor:pointer}
+        .divider{display:flex;align-items:center;gap:10px;margin:18px 0;color:#9aa5b5;font-size:11px}.divider:before,.divider:after{content:"";height:1px;flex:1;background:var(--line)}.manual-form label{display:block;margin-bottom:7px;color:#39465b;font-size:12px;font-weight:700}.manual-row{display:flex;gap:9px}.manual-row input{min-width:0;flex:1;height:43px;padding:0 12px;border:1px solid var(--line);border-radius:9px;outline:none}.manual-row input:focus{border-color:#7090f0;box-shadow:0 0 0 3px #3768e517}
+        .error{margin:0 0 16px;padding:12px 14px;border:1px solid #f1d0d0;border-radius:10px;background:#fff5f5;color:var(--red);font-size:12px}.result-title{display:flex;align-items:center;gap:10px;margin-bottom:18px}.result-icon{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:#e8f7f1;color:var(--green)}.result-title h2{margin:0}.status{display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border-radius:20px;background:#e9f7f1;color:#21845f;font-size:11px;font-weight:700}.status:before{content:"";width:6px;height:6px;border-radius:50%;background:#2ca779}.info{display:grid;grid-template-columns:1fr 1fr;gap:13px}.info-item{padding:12px;border-radius:10px;background:#f7f9fc}.info-item span{display:block;margin-bottom:5px;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.5px}.info-item strong{font-size:13px;color:#35445d}.ticket{margin-top:17px;padding:13px;border:1px solid var(--line);border-radius:10px;font-size:12px}.ticket strong{display:block;margin-bottom:5px}.empty-state{padding:28px 10px;text-align:center;color:#9aa5b5;font-size:12px}.empty-state i{display:block;margin-bottom:10px;color:#c5cfdd;font-size:23px}
+        .notice{margin:0 0 14px;padding:11px 12px;border:1px solid #f4dfb5;border-radius:9px;background:#fff8eb;color:#84642f;font-size:12px;line-height:1.5}
+        .parking-status{margin-top:15px;padding:13px 14px;border-radius:10px;font-weight:700;font-size:13px}.parking-status span{display:block;margin-bottom:4px;font-size:10px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;opacity:.75}.parking-status.inside{background:#e9f7f1;color:#21845f}.parking-status.completed{background:#f1f3f7;color:#65738a}.parking-status.unknown{background:#fff7e9;color:#8a6429}.action-form{margin-top:12px;display:flex;gap:9px;align-items:center}.action-form select{min-width:0;flex:1;height:42px;padding:0 10px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font:inherit}.button.exit{background:#b64c4c}.button.exit:hover{background:#9f3e3e}
+        @media(max-width:760px){.topbar{height:60px;padding:0 16px}.identity strong{display:block;margin:0 0 3px;text-align:right}main{margin:24px auto;padding:0 14px}.grid{grid-template-columns:1fr}.heading h1{font-size:22px}.card{padding:17px}.manual-row{flex-direction:column}.manual-row .button{width:100%}}
+    </style>
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="{% url 'dashboard:index' %}"><span class="brand-mark"><i class="fa-solid fa-square-parking" aria-hidden="true"></i></span><span>PARKLY</span></a>
+    <div class="identity"><strong>{{ request.user.get_full_name|default:request.user.username }}</strong>{{ user_role }}</div>
+</header>
+<main>
+    <section class="heading"><div class="eyebrow">Khu vực nhân viên</div><h1>Quét mã QR phương tiện</h1><p>Quét mã trên tài khoản khách hàng để tra cứu xe và vé đang gửi.</p></section>
+    <div class="grid">
+        <section class="card">
+            <h2><i class="fa-solid fa-camera" style="color:#3768e5;margin-right:7px" aria-hidden="true"></i>Quét mã bằng camera</h2>
+            <p class="sub">Hướng camera vào mã QR trên điện thoại hoặc thẻ của khách hàng.</p>
+            <div class="camera-box">
+                <div class="camera-actions">
+                    <button class="button" id="start-camera" type="button"><i class="fa-solid fa-camera" aria-hidden="true"></i> Bật camera</button>
+                    <label class="file-label" for="qr-image"><i class="fa-regular fa-image" aria-hidden="true"></i> Chụp / chọn ảnh QR</label>
+                    <input class="file-picker" id="qr-image" type="file" accept="image/*" capture="environment">
+                </div>
+                <div id="camera-reader"></div>
+                <p class="notice" id="scanner-status" role="status">Bạn cũng có thể nhập mã thủ công ở bên dưới.</p>
+            </div>
+            <div class="divider">hoặc</div>
+            <form class="manual-form" id="scan-form" method="post">
+                {% csrf_token %}
+                <label for="qr-code">Mã QR / mã xe</label>
+                <div class="manual-row"><input id="qr-code" name="qr_code" value="{{ scanned_code }}" placeholder="Nhập mã đọc được từ QR" autocomplete="off" required><button class="button secondary" type="submit">Tra cứu xe</button></div>
+            </form>
+        </section>
+
+        <section class="card" aria-live="polite">
+            {% if messages %}{% for message in messages %}<div class="notice" role="status">{{ message }}</div>{% endfor %}{% endif %}
+            {% if scan_error %}
+                <div class="error"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i> {{ scan_error }}</div>
+            {% endif %}
+            {% if vehicle %}
+                <div class="result-title"><span class="result-icon"><i class="fa-solid fa-car-side" aria-hidden="true"></i></span><div><h2>Thông tin phương tiện</h2><span class="status">Mã QR hợp lệ</span></div></div>
+                <div class="info">
+                    <div class="info-item"><span>Biển số</span><strong>{{ vehicle.license_plate }}</strong></div>
+                    <div class="info-item"><span>Loại xe</span><strong>{{ vehicle.get_vehicle_type_display }}</strong></div>
+                    <div class="info-item"><span>Khách hàng</span><strong>{{ vehicle.customer.full_name }}</strong></div>
+                    <div class="info-item"><span>Số điện thoại</span><strong>{{ vehicle.customer.phone }}</strong></div>
+                </div>
+                <div class="parking-status {{ parking_status_class }}"><span>Trạng thái gửi xe</span>{{ parking_status }}</div>
+{% for ticket in active_tickets %}{% if ticket.slot %}
+    <div class="info-item" style="margin-top:12px"><span>Vị trí đỗ</span><strong>{{ ticket.slot.zone.zone_name }} · Chỗ {{ ticket.slot.code }}</strong></div>
+{% endif %}{% endfor %}
+{% if active_tickets %}
+{% include "dashboard/payment.html" %}
+                {% else %}
+                    <form class="action-form" method="post">
+                        {% csrf_token %}<input type="hidden" name="qr_code" value="{{ scanned_code }}">
+                        <button class="button" type="submit" name="action" value="entry"><i class="fa-solid fa-arrow-right-to-bracket" aria-hidden="true"></i> Ghi nhận xe vào bãi</button>
+                    </form>
+                {% endif %}
+                <div class="ticket">
+                    <strong>{% if active_tickets %}Lượt gửi đang hoạt động{% else %}Lượt gửi gần nhất{% endif %}</strong>
+                    {% if active_tickets %}
+    {% for ticket in active_tickets %}
+        <div>{{ ticket.get_ticket_type_display }} · vào {{ ticket.entry_time|date:"H:i d/m/Y" }}</div>
+        <div>
+            <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+            {% if ticket.slot %}Khu {{ ticket.slot.zone.zone_name }} · Chỗ {{ ticket.slot.code }}{% else %}Chưa gán chỗ{% endif %}
+        </div>
+    {% endfor %}
+{% elif latest_ticket %}
+    <div>{{ latest_ticket.get_ticket_type_display }} · vào {{ latest_ticket.entry_time|date:"H:i d/m/Y" }} · ra {{ latest_ticket.exit_time|date:"H:i d/m/Y"|default:"—" }}</div>
+    {% if latest_ticket.slot %}<div>Đã đỗ tại {{ latest_ticket.slot.zone.zone_name }} · Chỗ {{ latest_ticket.slot.code }}</div>{% endif %}
+{% else %}<span class="notice">Xe chưa có lượt gửi nào.</span>{% endif %}
+                </div>
+            {% elif not scan_error %}
+                <div class="empty-state"><i class="fa-solid fa-qrcode" aria-hidden="true"></i>Thông tin xe sẽ hiện ở đây sau khi quét mã.</div>
+            {% endif %}
+        </section>
+    </div>
+</main>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+    const startButton = document.getElementById("start-camera");
+    const statusLine = document.getElementById("scanner-status");
+    const scanForm = document.getElementById("scan-form");
+    const qrInput = document.getElementById("qr-code");
+    const imageInput = document.getElementById("qr-image");
+    let scanner = null;
+    let submitted = false;
+
+    function submitScannedCode(code) {
+        if (!code || submitted) return;
+        submitted = true;
+        qrInput.value = code.trim();
+        if (scanner) scanner.stop().catch(() => {}).finally(() => scanForm.requestSubmit());
+        else scanForm.requestSubmit();
+    }
+
+    startButton.addEventListener("click", async () => {
+        if (!window.Html5Qrcode) {
+            statusLine.textContent = "Không tải được thư viện quét QR. Hãy thử tải lại trang hoặc dùng nút chụp ảnh QR.";
+            return;
+        }
+        if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+            statusLine.textContent = "Trình duyệt đang chặn camera trực tiếp trên địa chỉ HTTP. Dùng nút “Chụp / chọn ảnh QR” để quét ảnh bằng camera điện thoại.";
+            statusLine.classList.add("warning");
+            return;
+        }
+        startButton.disabled = true;
+        statusLine.textContent = "Đang mở camera. Hãy cho phép trình duyệt dùng camera.";
+        scanner = new Html5Qrcode("camera-reader");
+        try {
+            await scanner.start(
+                { facingMode: "environment" },
+                { fps: 10, qrbox: { width: 240, height: 240 } },
+                (decodedText) => submitScannedCode(decodedText),
+                () => {}
+            );
+            statusLine.textContent = "Camera đang bật. Đưa mã QR vào khung quét.";
+        } catch (error) {
+            statusLine.textContent = "Không mở được camera. Hãy cho phép quyền camera hoặc dùng nút chụp / chọn ảnh QR.";
+            startButton.disabled = false;
+        }
+    });
+
+    imageInput.addEventListener("change", async () => {
+        const file = imageInput.files?.[0];
+        if (!file) return;
+        if (!window.Html5Qrcode) {
+            statusLine.textContent = "Không tải được thư viện quét QR. Hãy nhập mã xe thủ công.";
+            return;
+        }
+        statusLine.textContent = "Đang đọc ảnh QR trên thiết bị...";
+        const fileScanner = new Html5Qrcode("camera-reader");
+        try {
+            const decodedText = await fileScanner.scanFile(file, true);
+            submitScannedCode(decodedText);
+        } catch (error) {
+            statusLine.textContent = "Không đọc được mã QR trong ảnh. Hãy chụp lại rõ hơn hoặc nhập mã thủ công.";
+        } finally {
+            fileScanner.clear().catch(() => {});
+        }
+    });
+</script>
+</body>
+</html>
