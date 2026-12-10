@@ -322,6 +322,29 @@ class StaffScanView(StaffRequiredMixin, View):
     template_name = "dashboard/staff_scan.html"
 
     def get(self, request):
+        if "plate" in request.GET:
+            plate = request.GET["plate"].strip()
+            context = {"plate": plate, "user_role": "Quản trị viên" if self.role == ADMIN_GROUP else "Nhân viên"}
+            compact = re.sub(r"[.\s-]", "", plate)
+            if not re.fullmatch(r"[A-Za-z0-9]{1,20}", compact) or len(plate) > 40:
+                context["scan_error"] = "Vui lòng nhập biển số hợp lệ."
+            else:
+                pattern = r"^[.\s-]*" + r"[.\s-]*".join(compact) + r"[.\s-]*$"
+                matches = list(Vehicle.objects.filter(license_plate__iregex=pattern)
+                               .only("license_plate").order_by("license_plate"))
+                selected = next((v for v in matches if str(v.pk) == request.GET.get("vehicle")), None)
+                if len(matches) == 1:
+                    selected = matches[0]
+                if selected:
+                    context["plate_vehicle"] = selected
+                    context["inside_ticket"] = ParkingTicket.objects.select_related("slot__zone").filter(
+                        vehicle=selected, status="inside"
+                    ).order_by("-entry_time").first()
+                elif matches:
+                    context["plate_choices"] = matches
+                else:
+                    context["scan_error"] = "Không tìm thấy xe đăng ký với biển số này."
+            return render(request, self.template_name, context)
         scanned_code = request.session.pop("staff_scan_qr_code", "")
         return self.render_page(request, scanned_code=scanned_code)
 
