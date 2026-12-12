@@ -1,0 +1,104 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Sơ đồ bãi xe</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'dashboard/parking_lot_layout.css' %}">
+</head>
+    <body><div class="layout">
+
+        <aside class="sidebar">
+            <a class="brand" href="{% url 'dashboard:index' %}">
+                <span class="brand-mark"><i class="fa-solid fa-square-parking"></i></span>
+                <span>PARKLY<small>PARKING MANAGEMENT</small></span>
+            </a>
+
+            <div class="nav-label">Không gian làm việc</div>
+            <nav>
+                <a class="nav-link" href="{% url 'dashboard:index' %}"><i class="fa-solid fa-chart-pie"></i> Tổng quan</a>
+                <a class="nav-link" href="{% url 'dashboard:staff_scan' %}"><i class="fa-solid fa-right-left"></i> Xe vào / ra</a>
+                <a class="nav-link active" href="{% url 'dashboard:parkinglotlayout' %}"><i class="fa-solid fa-table-cells-large"></i> Sơ đồ bãi xe</a>
+            </nav>
+
+            <div class="nav-label">Quản lý</div>
+            <nav>
+                {% if is_admin %}<a class="nav-link" href="{% url 'admin:index' %}"><i class="fa-solid fa-user-shield"></i> Quản trị hệ thống</a>{% endif %}
+            </nav>
+        </aside>
+
+        <div class="workspace">
+                    <header class="topbar">
+                <div class="crumb">
+                    Trang chủ <span class="crumb-sep">/</span> <strong>Sơ đồ bãi xe</strong>
+                </div>
+
+                <div class="top-actions">
+                    <div class="date-pill">
+                        <i class="fa-regular fa-calendar"></i>{{ today|date:"d/m/Y" }}
+                    </div>
+
+                    <div class="profile">
+                        <div class="avatar">{{ request.user.username|first|upper }}</div>
+                        <div>
+                            <div class="profile-name">{{ request.user.get_full_name|default:request.user.username }}</div>
+                            <div class="profile-role">{{ user_role }}</div>
+                        </div>
+                        <form method="POST" action="{% url 'dashboard:logout' %}">
+                            {% csrf_token %}
+                            <button class="logout" type="submit" title="Đăng xuất">
+                                <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </header>
+
+            <main class="content">
+                <section class="heading">
+                    <div>
+                        <div class="eyebrow">Bãi xe</div>
+                        <h1>Sơ đồ bãi xe</h1>
+                        <p>Theo dõi tình trạng từng chỗ đỗ theo thời gian thực.</p>
+                    </div>
+                    <div class="live-tag"><span class="live-dot"></span> Tự cập nhật</div>
+                </section>
+                <div class="chu-thich">
+                    <span><i class="cham cham-trong"></i>Chỗ trống</span>
+                    <span><i class="cham cham-coxe"></i>Đang có xe</span>
+                    <span><i class="cham cham-baotri"></i>Bảo trì</span>
+                </div>
+                {% for zone in zones%}
+                <section class="khu">
+                    <div class="khu-dau">
+                    <div>
+                        <h2>{{ zone.zone_name }}</h2>
+                        <p class="khu-mota">
+                            {{ zone.get_vehicle_type_display }}{% if zone.is_subscription_zone %} · Khu thẻ tuần / tháng{% endif %}
+                        </p>
+                    </div>
+                    <span class="nhan-dem">{{ zone.occupied_count }}/{{ zone.total }} có xe</span>
+                    </div>
+                    <div class="luoi">
+                        {% for slot in zone.slots_list %}
+                        <div class="o {% if slot.status == 'occupied' %}co-xe{% elif slot.status == 'maintenance' %}bao-tri{% endif %}"
+                             data-slot="{{ slot.id }}"
+                             data-status="{{ slot.status }}">
+                            <span class="ma">{{slot.code}}</span>
+
+                            {% if slot.status == 'occupied' and slot.ticket %}
+                                <span>{{ slot.ticket.vehicle.license_plate}}</span>
+                                <span>{{slot.ticket.vehicle.customer.phone}}</span>
+                            {% else %}
+                                <span>{{slot.get_status_display}}</span>
+                            {% endif %}
+                        </div>
+                        {% endfor%}
+                    </div>
+                </section>
+                {%endfor%}
+            </main>
+</body>
+</html>

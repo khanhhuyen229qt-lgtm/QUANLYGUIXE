@@ -15,8 +15,9 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.utils.decorators import method_decorator
 from django.views import View
 from parking.services import NoSlotAvailable, check_in, check_out
+from django.db.models import Prefetch
 
-from parking.models import Customer, ParkingTicket, Vehicle,Subscription,SubscriptionPlan
+from parking.models import Customer, ParkingTicket, Vehicle,Subscription,SubscriptionPlan,ParkingSlot,ParkingZone
 from .forms import CustomerRegistrationForm, SubscriptionForm
 from .roles import ADMIN_GROUP, CUSTOMER_GROUP, STAFF_GROUP, user_role
 
@@ -449,3 +450,44 @@ class SubscriptionRegisterView(StaffRequiredMixin, View):
             "is_admin": self.role == ADMIN_GROUP,
             "can_scan": True,
         })
+
+
+class parkinglotlayoutView(StaffRequiredMixin,View):
+    template_name = "dashboard/parking_lot_layout.html"
+
+    def get(self, request):
+        zones = self.lay_cac_khu()
+        return render(request, self.template_name, {
+            "zones": zones,
+            "user_role": "Quản trị viên" if self.role == ADMIN_GROUP else "Nhân viên",
+            "is_admin": self.role == ADMIN_GROUP,
+            "can_scan": True,
+            "today": timezone.localdate(),
+        })
+    def lay_cac_khu(self):
+        ve_dang_do=(
+            ParkingTicket.objects.filter(status="inside")
+                    .select_related("vehicle__customer")
+                    .order_by("-entry_time")
+        )
+        cac_slot=ParkingSlot.objects.prefetch_related(
+            Prefetch("tickets",
+                     queryset=ve_dang_do,
+                     to_attr="current_tickets")
+        )
+        zones=list(
+            ParkingZone.objects.filter(is_active=True).
+            prefetch_related(Prefetch("slots",queryset=cac_slot,to_attr="slots_list"))
+            .order_by("zone_name")
+        )
+        for zone in zones:
+            for slot in zone.slots_list:
+                if slot.current_tickets:
+                    slot.ticket=slot.current_tickets[0]
+                else:
+                    slot.ticket=None
+            zone.total=len(zone.slots_list)
+            zone.occupied_count=sum(1 for s in zone.slots_list if s.status == "occupied")
+        return zones
+
+
