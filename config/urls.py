@@ -18,6 +18,7 @@ Including another URLconf
 from django.urls import include, path
 from parking.admin_site import site as parking_admin_site
 
+
 urlpatterns = [
     path('admin/', parking_admin_site.urls),
     path('', include('dashboard.urls')),

@@ -21,6 +21,10 @@ from parking.models import Customer, ParkingTicket, Vehicle,Subscription,Subscri
 from .forms import CustomerRegistrationForm, SubscriptionForm
 from .roles import ADMIN_GROUP, CUSTOMER_GROUP, STAFF_GROUP, user_role
 
+# --- PAYMENT (Đạt): bắt đầu ---
+from parking.payment import calculate_bill, handle_pay
+# --- PAYMENT (Đạt): kết thúc ---
+
 
 def role_home(role):
     if role == CUSTOMER_GROUP:
@@ -319,6 +323,29 @@ class StaffScanView(StaffRequiredMixin, View):
     template_name = "dashboard/staff_scan.html"
 
     def get(self, request):
+        if "plate" in request.GET:
+            plate = request.GET["plate"].strip()
+            context = {"plate": plate, "user_role": "Quản trị viên" if self.role == ADMIN_GROUP else "Nhân viên"}
+            compact = re.sub(r"[.\s-]", "", plate)
+            if not re.fullmatch(r"[A-Za-z0-9]{1,20}", compact) or len(plate) > 40:
+                context["scan_error"] = "Vui lòng nhập biển số hợp lệ."
+            else:
+                pattern = r"^[.\s-]*" + r"[.\s-]*".join(compact) + r"[.\s-]*$"
+                matches = list(Vehicle.objects.filter(license_plate__iregex=pattern)
+                               .only("license_plate").order_by("license_plate"))
+                selected = next((v for v in matches if str(v.pk) == request.GET.get("vehicle")), None)
+                if len(matches) == 1:
+                    selected = matches[0]
+                if selected:
+                    context["plate_vehicle"] = selected
+                    context["inside_ticket"] = ParkingTicket.objects.select_related("slot__zone").filter(
+                        vehicle=selected, status="inside"
+                    ).order_by("-entry_time").first()
+                elif matches:
+                    context["plate_choices"] = matches
+                else:
+                    context["scan_error"] = "Không tìm thấy xe đăng ký với biển số này."
+            return render(request, self.template_name, context)
         scanned_code = request.session.pop("staff_scan_qr_code", "")
         return self.render_page(request, scanned_code=scanned_code)
 
@@ -340,6 +367,10 @@ class StaffScanView(StaffRequiredMixin, View):
             self._handle_entry(request, vehicle)
         elif action == "exit":
             self._handle_exit(request, vehicle)
+        # --- PAYMENT (Đạt): bắt đầu ---
+        elif action == "pay":
+            handle_pay(request, vehicle)
+        # --- PAYMENT (Đạt): kết thúc ---
         elif action == "lookup":
             return self.render_page(request, scanned_code=scanned_code)
         else:
@@ -366,6 +397,10 @@ class StaffScanView(StaffRequiredMixin, View):
             )
             active_tickets = tickets.filter(status="inside").order_by("-entry_time")
             latest_ticket = tickets.order_by("-entry_time").first()
+            # --- PAYMENT (Đạt): bắt đầu ---
+            for t in active_tickets:
+                t.bill = calculate_bill(t)
+            # --- PAYMENT (Đạt): kết thúc ---
 
         if active_tickets:
             parking_status, parking_status_class = "Đang gửi trong bãi", "inside"
@@ -451,8 +486,7 @@ class SubscriptionRegisterView(StaffRequiredMixin, View):
             "can_scan": True,
         })
 
-
-class parkinglotlayoutView(StaffRequiredMixin,View):
+class parkinglotlayoutView(StaffRequiredMixin, View):
     template_name = "dashboard/parking_lot_layout.html"
 
     def get(self, request):
@@ -464,30 +498,40 @@ class parkinglotlayoutView(StaffRequiredMixin,View):
             "can_scan": True,
             "today": timezone.localdate(),
         })
+
     def lay_cac_khu(self):
-        ve_dang_do=(
+        ve_dang_do = (
             ParkingTicket.objects.filter(status="inside")
-                    .select_related("vehicle__customer")
-                    .order_by("-entry_time")
+            .select_related("vehicle__customer")
+            .order_by("-entry_time")
         )
-        cac_slot=ParkingSlot.objects.prefetch_related(
-            Prefetch("tickets",
-                     queryset=ve_dang_do,
-                     to_attr="current_tickets")
+
+        cac_slot = ParkingSlot.objects.prefetch_related(
+            Prefetch(
+                "tickets",
+                queryset=ve_dang_do,
+                to_attr="current_tickets"
+            )
         )
-        zones=list(
-            ParkingZone.objects.filter(is_active=True).
-            prefetch_related(Prefetch("slots",queryset=cac_slot,to_attr="slots_list"))
+
+        zones = list(
+            ParkingZone.objects.filter(is_active=True)
+            .prefetch_related(
+                Prefetch("slots", queryset=cac_slot, to_attr="slots_list")
+            )
             .order_by("zone_name")
         )
+
         for zone in zones:
             for slot in zone.slots_list:
                 if slot.current_tickets:
-                    slot.ticket=slot.current_tickets[0]
+                    slot.ticket = slot.current_tickets[0]
                 else:
-                    slot.ticket=None
-            zone.total=len(zone.slots_list)
-            zone.occupied_count=sum(1 for s in zone.slots_list if s.status == "occupied")
+                    slot.ticket = None
+
+            zone.total = len(zone.slots_list)
+            zone.occupied_count = sum(
+                1 for s in zone.slots_list if s.status == "occupied"
+            )
+
         return zones
-
-

@@ -51,6 +51,14 @@
                 <label for="qr-code">Mã QR / mã xe</label>
                 <div class="manual-row"><input id="qr-code" name="qr_code" value="{{ scanned_code }}" placeholder="Nhập mã đọc được từ QR" autocomplete="off" required><button class="button secondary" type="submit">Tra cứu xe</button></div>
             </form>
+            <div class="divider">hoặc</div>
+            <form class="manual-form" method="get" action="{% url 'dashboard:staff_scan' %}">
+                <label for="plate">Tra cứu theo biển số</label>
+                <div class="manual-row">
+                    <input id="plate" name="plate" value="{{ plate }}" placeholder="Ví dụ 59A-123.45" maxlength="40" required>
+                    <button class="button" type="submit">Tìm xe</button>
+                </div>
+            </form>
         </section>
 
         <section class="card" aria-live="polite">
@@ -58,7 +66,21 @@
             {% if scan_error %}
                 <div class="error"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i> {{ scan_error }}</div>
             {% endif %}
-            {% if vehicle %}
+            {% if plate_choices %}
+                <h2>Chọn biển số cần xem</h2>
+                {% for candidate in plate_choices %}
+                    <p><a href="?plate={{ plate|urlencode }}&amp;vehicle={{ candidate.pk|urlencode }}">{{ candidate.license_plate }}</a></p>
+                {% endfor %}
+            {% elif plate_vehicle %}
+                <h2>{{ plate_vehicle.license_plate }}</h2>
+                {% if inside_ticket %}
+                    <p class="parking-status inside">Đang gửi trong bãi</p>
+                    <p>Giờ vào {{ inside_ticket.entry_time|date:"H:i d/m/Y" }}</p>
+                    <p>{% if inside_ticket.slot %}{{ inside_ticket.slot.zone.zone_name }} · Chỗ {{ inside_ticket.slot.code }}{% else %}Chưa có thông tin ô đỗ{% endif %}</p>
+                {% else %}
+                    <p class="parking-status completed">Xe đã đăng ký, hiện không ở trong bãi.</p>
+                {% endif %}
+            {% elif vehicle %}
                 <div class="result-title"><span class="result-icon"><i class="fa-solid fa-car-side" aria-hidden="true"></i></span><div><h2>Thông tin phương tiện</h2><span class="status">Mã QR hợp lệ</span></div></div>
                 <div class="info">
                     <div class="info-item"><span>Biển số</span><strong>{{ vehicle.license_plate }}</strong></div>
@@ -71,10 +93,7 @@
     <div class="info-item" style="margin-top:12px"><span>Vị trí đỗ</span><strong>{{ ticket.slot.zone.zone_name }} · Chỗ {{ ticket.slot.code }}</strong></div>
 {% endif %}{% endfor %}
 {% if active_tickets %}
-    <form class="action-form" method="post">
-                        {% csrf_token %}<input type="hidden" name="qr_code" value="{{ scanned_code }}">
-                        <button class="button exit" type="submit" name="action" value="exit"><i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i> Ghi nhận xe ra khỏi bãi</button>
-                    </form>
+{% include "dashboard/payment.html" %}
                 {% else %}
                     <form class="action-form" method="post">
                         {% csrf_token %}<input type="hidden" name="qr_code" value="{{ scanned_code }}">

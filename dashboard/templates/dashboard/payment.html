@@ -1,0 +1,71 @@
+{% if active_tickets %}
+{% with t=active_tickets.0 %}
+{% with b=t.bill %}
+<style>
+  .pay-box { margin-top: 14px; padding: 16px; border: 1px solid #e2e8f0; border-radius: 12px; background: #fff; }
+  .pay-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .pay-title { font-weight: 700; font-size: 15px; }
+  .pay-tag { padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .pay-tag.vip { background: #dcfce7; color: #15803d; }
+  .pay-tag.walkin { background: #fff3dc; color: #b45309; }
+  .pay-row { display: flex; justify-content: space-between; font-size: 13px; padding: 5px 0; color: #475569; }
+  .pay-total { display: flex; justify-content: space-between; font-size: 17px; font-weight: 700; padding: 10px 0 12px; border-top: 1px dashed #e2e8f0; margin-top: 6px; color: #172235; }
+  .pay-warn { background: #fff3dc; color: #b45309; padding: 8px 12px; border-radius: 8px; font-size: 12px; margin-bottom: 8px; }
+  .pay-qr { text-align: center; padding: 12px; margin: 10px 0 12px; border: 1px dashed #cbd5e1; border-radius: 10px; background: #f8fafc; }
+  .pay-qr img { width: 190px; height: 190px; object-fit: contain; border-radius: 8px; background: #fff; }
+  .pay-qr-link { display: inline-block; margin-top: 8px; font-size: 12px; font-weight: 700; color: #3768e5; text-decoration: underline; }
+  .pay-btn { width: 100%; border: 0; border-radius: 10px; padding: 12px; font-weight: 700; font-size: 14px; background: #3768e5; color: #fff; cursor: pointer; }
+  .pay-btn:hover { background: #2954c8; }
+</style>
+
+<div class="pay-box">
+  <div class="pay-head">
+    <span class="pay-title">Thanh toán lượt gửi</span>
+    {% if b.kind == "vip" %}
+      <span class="pay-tag vip">Thẻ tuần / tháng / VIP</span>
+    {% else %}
+      <span class="pay-tag walkin">Khách vãng lai</span>
+    {% endif %}
+  </div>
+
+  <div class="pay-row"><span>Giờ vào</span><span>{{ b.entry|date:"d/m/Y H:i" }}</span></div>
+  <div class="pay-row"><span>Giờ ra (dự kiến)</span><span>{{ b.exit|date:"d/m/Y H:i" }}</span></div>
+  <div class="pay-row"><span>Thời gian gửi</span><span>{{ b.duration_text }}</span></div>
+
+  {% if b.kind == "vip" %}
+    <div class="pay-row"><span>Gói thẻ</span><span>{{ b.plan_name }}</span></div>
+    {% if b.days_left != None %}
+      <div class="pay-row"><span>Thời hạn còn lại</span><span>{{ b.days_left }} ngày (hết hạn {{ b.end_date|date:"d/m/Y" }})</span></div>
+    {% endif %}
+    <div class="pay-total"><span>Thành tiền</span><span>0đ (Miễn phí lượt)</span></div>
+  {% else %}
+    {% if b.expired_pass %}
+      <div class="pay-warn">Thẻ đã hết hạn{% if b.expired_date %} ngày {{ b.expired_date|date:"d/m/Y" }}{% endif %} — tính phí vãng lai.</div>
+    {% endif %}
+    <div class="pay-row"><span>Tiền giờ ({{ b.hours }}h × {{ b.rate_text }}đ)</span><span>{{ b.parking_fee_text }}đ</span></div>
+    {% if b.nights %}
+      <div class="pay-row"><span>Phạt qua đêm ({{ b.nights }} đêm)</span><span>{{ b.overnight_fee_text }}đ</span></div>
+    {% endif %}
+    <div class="pay-total"><span>Tổng thanh toán</span><span>{{ b.amount_text }}đ</span></div>
+
+    {% if b.qr_url %}
+      <div class="pay-qr">
+        <img src="{{ b.qr_url }}" alt="Mã QR thanh toán {{ vehicle.license_plate }}">
+        <div style="font-size: 12px; color: #475569; margin-top: 6px;">Nội dung CK: <strong>{{ b.memo }}</strong></div>
+        <a class="pay-qr-link" href="{{ b.qr_url }}" target="_blank" rel="noopener">Mở link mã QR thanh toán</a>
+      </div>
+    {% endif %}
+  {% endif %}
+
+  <form method="post" action="{% url 'dashboard:staff_scan' %}">
+    {% csrf_token %}
+    <input type="hidden" name="qr_code" value="{{ vehicle.qr_code }}">
+    <input type="hidden" name="action" value="pay">
+    <button class="pay-btn" type="submit">
+      {% if b.kind == "vip" %}Ghi nhận giờ ra &amp; cho xe ra{% else %}Xác nhận thanh toán &amp; cho xe ra{% endif %}
+    </button>
+  </form>
+</div>
+{% endwith %}
+{% endwith %}
+{% endif %}

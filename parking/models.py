@@ -148,7 +148,7 @@ class ParkingTicket(models.Model):
         max_length=20,
         choices=TICKET_TYPES
     )
-    entry_time = models.DateTimeField(auto_now_add=True)
+    entry_time = models.DateTimeField(default=timezone.now)
     exit_time = models.DateTimeField(null=True, blank=True)
     status = models.CharField(
         max_length=20,
