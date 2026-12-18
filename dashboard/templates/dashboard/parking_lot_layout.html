@@ -8,7 +8,8 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'dashboard/parking_lot_layout.css' %}">
 </head>
-    <body><div class="layout">
+    <body>
+    <div class="layout">
 
         <aside class="sidebar">
             <a class="brand" href="{% url 'dashboard:index' %}">
@@ -57,6 +58,9 @@
             </header>
 
             <main class="content">
+                {% for message in messages %}
+                    <div class="thong-bao {{ message.tags }}">{{ message }}</div>
+                {% endfor %}
                 <section class="heading">
                     <div>
                         <div class="eyebrow">Bãi xe</div>
@@ -69,36 +73,53 @@
                     <span><i class="cham cham-trong"></i>Chỗ trống</span>
                     <span><i class="cham cham-coxe"></i>Đang có xe</span>
                     <span><i class="cham cham-baotri"></i>Bảo trì</span>
+                    <span><i class="cham cham-duong"></i>Lối Đi</span>
                 </div>
-                {% for zone in zones%}
-                <section class="khu">
-                    <div class="khu-dau">
-                    <div>
-                        <h2>{{ zone.zone_name }}</h2>
-                        <p class="khu-mota">
-                            {{ zone.get_vehicle_type_display }}{% if zone.is_subscription_zone %} · Khu thẻ tuần / tháng{% endif %}
-                        </p>
-                    </div>
-                    <span class="nhan-dem">{{ zone.occupied_count }}/{{ zone.total }} có xe</span>
-                    </div>
-                    <div class="luoi">
-                        {% for slot in zone.slots_list %}
-                        <div class="o {% if slot.status == 'occupied' %}co-xe{% elif slot.status == 'maintenance' %}bao-tri{% endif %}"
-                             data-slot="{{ slot.id }}"
-                             data-status="{{ slot.status }}">
-                            <span class="ma">{{slot.code}}</span>
 
-                            {% if slot.status == 'occupied' and slot.ticket %}
-                                <span>{{ slot.ticket.vehicle.license_plate}}</span>
-                                <span>{{slot.ticket.vehicle.customer.phone}}</span>
+                {% if matran %}
+                <div class="so-do" style="--cols: {{ matran.0|length }};">
+                    {% for hang in matran %}
+                        {% for slot in hang %}
+                            {% if slot %}
+                                <div class="o {% if slot.ticket %}co-xe{% elif slot.status == 'maintenance' %}bao-tri{% endif %}"
+                                     data-slot="{{ slot.id }}"
+                                     data-ma="{{ slot.zone.zone_name }} - {{ slot.code }}"
+                                     {% if slot.ticket %}
+                                        data-ticket="{{ slot.ticket.id }}"
+                                        data-bien-so="{{ slot.ticket.vehicle.license_plate }}"
+                                     {% elif slot.status == 'available' %}
+                                        data-trong="1"
+                                     {% endif %}
+                                     title="{{ slot.zone.zone_name }} - {{ slot.code }}">
+                                    <span class="ma">{{ slot.code }}</span>
+                                    {% if slot.ticket %}
+                                        <span>{{ slot.ticket.vehicle.license_plate }}</span>
+                                        <span>{{ slot.ticket.vehicle.customer.phone }}</span>
+                                    {% elif slot.status == 'maintenance' %}
+                                        <span>Bảo trì</span>
+                                    {% else %}
+                                        <span>Trống</span>
+                                    {% endif %}
+                                </div>
                             {% else %}
-                                <span>{{slot.get_status_display}}</span>
+                                <div class="o duong"></div>
                             {% endif %}
-                        </div>
-                        {% endfor%}
-                    </div>
-                </section>
-                {%endfor%}
+                        {% endfor %}
+                    {% endfor %}
+                </div>
+                {% else %}
+                    <p>Chưa có chỗ đỗ nào được gán vị trí (row/col).</p>
+                {% endif %}
+
+                  <form id="form-doi-cho" method="post" action="{% url 'dashboard:move_ticket' %}" style="display:none">
+                        {% csrf_token %}
+                        <input type="hidden" name="ticket_id" id="o-ticket">
+                        <input type="hidden" name="slot_id" id="o-slot">
+                  </form>
             </main>
+
+          </div>
+    </div>
+    <script src="{% static 'dashboard/parking_lot_layout.js' %}"></script>
 </body>
 </html>

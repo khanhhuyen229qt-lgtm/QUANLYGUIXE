@@ -14,7 +14,7 @@ from django.views.decorators.http import require_POST
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.utils.decorators import method_decorator
 from django.views import View
-from parking.services import NoSlotAvailable, check_in, check_out
+from parking.services import NoSlotAvailable, check_in, check_out, InvalidMove, move_ticket, tim_duong
 from django.db.models import Prefetch
 
 from parking.models import Customer, ParkingTicket, Vehicle,Subscription,SubscriptionPlan,ParkingSlot,ParkingZone
@@ -25,6 +25,7 @@ from .roles import ADMIN_GROUP, CUSTOMER_GROUP, STAFF_GROUP, user_role
 from parking.payment import calculate_bill, handle_pay
 # --- PAYMENT (Đạt): kết thúc ---
 
+CONG_VAO=(0,0)
 
 def role_home(role):
     if role == CUSTOMER_GROUP:
@@ -317,6 +318,15 @@ class StaffRequiredMixin(LoginRequiredMixin):
             self.role = role
         return super().dispatch(request, *args, **kwargs)
 
+class CustomerRequireMixin(LoginRequiredMixin):
+    login_url = "dashboard:login"
+    def dispatch(self, request, *args, **kwargs):
+        if request.user.is_authenticated:
+            role=user_role(request.user)
+            if role not in (CUSTOMER_GROUP):
+                return HttpResponseForbidden("Trang này cho khách hàng")
+            self.role = role
+        return super().dispatch(request, *args, **kwargs)
 
 @method_decorator(never_cache, name="dispatch")
 class StaffScanView(StaffRequiredMixin, View):
@@ -486,18 +496,7 @@ class SubscriptionRegisterView(StaffRequiredMixin, View):
             "can_scan": True,
         })
 
-class parkinglotlayoutView(StaffRequiredMixin, View):
-    template_name = "dashboard/parking_lot_layout.html"
-
-    def get(self, request):
-        zones = self.lay_cac_khu()
-        return render(request, self.template_name, {
-            "zones": zones,
-            "user_role": "Quản trị viên" if self.role == ADMIN_GROUP else "Nhân viên",
-            "is_admin": self.role == ADMIN_GROUP,
-            "can_scan": True,
-            "today": timezone.localdate(),
-        })
+class Parkinglotdatamixin:
 
     def lay_cac_khu(self):
         ve_dang_do = (
@@ -524,6 +523,7 @@ class parkinglotlayoutView(StaffRequiredMixin, View):
 
         for zone in zones:
             for slot in zone.slots_list:
+                slot.zone=zone
                 if slot.current_tickets:
                     slot.ticket = slot.current_tickets[0]
                 else:
@@ -531,7 +531,118 @@ class parkinglotlayoutView(StaffRequiredMixin, View):
 
             zone.total = len(zone.slots_list)
             zone.occupied_count = sum(
-                1 for s in zone.slots_list if s.status == "occupied"
+                1 for s in zone.slots_list if s.ticket is not None
             )
 
         return zones
+    def dung_ma_tran(self,zones):
+        cac_slot=[]
+        for zone in zones:
+            for slot in zone.slots_list:
+                if slot.row is not None and slot.col is not None:
+                    cac_slot.append(slot)
+
+        if not cac_slot:
+            return []
+        so_hang = max(s.row for s in cac_slot) + 2
+        so_cot = max(s.col for s in cac_slot) + 2
+
+        matran=[]
+        for i in range(so_hang):
+            mot_hang=[]
+            for j in range(so_cot):
+                mot_hang.append(None)
+            matran.append(mot_hang)
+
+        for slot in cac_slot:
+            matran[slot.row][slot.col]=slot
+
+        return matran
+
+
+
+class parkinglotlayoutView(StaffRequiredMixin,Parkinglotdatamixin ,View):
+    template_name = "dashboard/parking_lot_layout.html"
+
+    def get(self, request):
+        zones = self.lay_cac_khu()
+        matran=self.dung_ma_tran(zones)
+
+        return render(request, self.template_name, {
+            "zones": zones,
+            "matran": matran,
+            "user_role": "Quản trị viên" if self.role == ADMIN_GROUP else "Nhân viên",
+            "is_admin": self.role == ADMIN_GROUP,
+            "can_scan": True,
+            "today": timezone.localdate(),
+        })
+
+class MoveTicketView(StaffRequiredMixin, View):
+    def post(self, request):
+        ticket_id=request.POST.get("ticket_id")
+        slot_id=request.POST.get("slot_id")
+
+        try:
+            move_ticket(ticket_id,slot_id)
+        except InvalidMove as error:
+            messages.error(request, str(error))
+        except (ValueError, ValidationError):
+            messages.error(request, "Dữ liệu không hợp lệ.")
+        else:
+            messages.success(request, "Đã chuyển xe sang ô mới.")
+
+        return redirect("dashboard:parkinglotlayout")
+
+class CustomerParkingGuideView(Parkinglotdatamixin,CustomerRequireMixin,View):
+    template_name = "dashboard/customer_parking_guide.html"
+
+    def get(self, request):
+        ticket = (
+            ParkingTicket.objects.filter(
+                status="inside",
+                vehicle__customer__user=request.user,
+                slot__isnull=False,
+            )
+            .select_related("slot__zone")
+            .first()
+        )
+        zones = self.lay_cac_khu()
+        matran = self.dung_ma_tran(zones)
+
+        duong_di = None
+        slot_id = None
+        if ticket:
+            slot_id = ticket.slot.id
+            duong_di = tim_duong(matran, CONG_VAO,
+                                 (ticket.slot.row, ticket.slot.col))
+
+        ban_do = self.dung_ban_do(matran, slot_id)
+
+        if duong_di:
+            for r, c in duong_di:
+                if ban_do[r][c] == "duong":
+                    ban_do[r][c] = "duong_di"
+
+        return render(request, self.template_name, {
+            "ban_do": ban_do,
+            "ticket": ticket,
+            "co_duong": duong_di is not None,
+        })
+
+    def dung_ban_do(self, matran, my_slot_id):
+        ban_do = []
+        for hang in matran:
+            mot_hang = []
+            for slot in hang:
+                if slot is None:
+                    mot_hang.append("duong")
+                elif slot.id == my_slot_id:
+                    mot_hang.append("cua_toi")
+                elif slot.ticket is not None:
+                    mot_hang.append("co_xe")
+                elif slot.status == "maintenance":
+                    mot_hang.append("bao_tri")
+                else:
+                    mot_hang.append("trong")
+            ban_do.append(mot_hang)
+        return ban_do

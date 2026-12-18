@@ -365,3 +365,64 @@ a {
 .o.nhap-nhay {
     animation: nhap-nhay 0.8s ease-in-out 4;
 }
+.so-do {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), 84px);
+    grid-auto-rows: 84px;
+    gap: 6px;
+    overflow-x: auto;
+}
+
+.so-do > .o {
+    width: 100%;
+    height: 100%;
+    padding: 4px;
+    gap: 2px;
+}
+
+.so-do > .o span {
+    font-size: 10px;
+    line-height: 1.2;
+    word-break: break-all;
+}
+
+.so-do > .o .ma {
+    font-size: 14px;
+}
+
+.so-do > .o.duong {
+    background: #dbeafe;
+    border: 1px dashed #3b82f6;
+    box-shadow: none;
+}
+
+.cham-duong { background: #dbeafe; border-color: #3b82f6; }
+
+/* ô bấm được: đổi con trỏ chuột thành bàn tay */
+.so-do > .o[data-ticket],
+.so-do > .o[data-trong] {
+    cursor: pointer;
+}
+
+/* ô xe đang được chọn: viền xanh dương */
+.so-do > .o.dang-chon {
+    outline: 3px solid #3b82f6;
+    outline-offset: 2px;
+}
+
+/* ô trống sáng lên khi rê chuột vào */
+.so-do > .o[data-trong]:hover {
+    background: #d3f0e4;
+}
+
+.thong-bao {
+    margin-bottom: 16px;
+    padding: 11px 14px;
+    border-radius: 9px;
+    font-size: 13px;
+    border: 1px solid #f4dfb5;
+    background: #fff8eb;
+    color: #84642f;
+}
+.thong-bao.success { background: #e9f7f1; border-color: #bfe6d5; color: #21845f; }
+.thong-bao.error   { background: #fff5f5; border-color: #f1d0d0; color: #b64c4c; }

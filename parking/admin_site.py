@@ -122,7 +122,8 @@ class ParkingZoneAdmin(AdminOnlyModelAdmin):
 
 
 class ParkingSlotAdmin(AdminOnlyModelAdmin):
-    list_display = ("code", "zone", "status")
+    list_display = ("code", "zone", "status","row","col")
+    list_editable = ("row", "col")
     list_filter = ("zone", "status")
     search_fields = ("code",)
 

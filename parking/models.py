@@ -77,10 +77,12 @@ class ParkingSlot(models.Model):
         default="available",
     )
 
+    row=models.PositiveSmallIntegerField(null=True,blank=True)
+    col=models.PositiveSmallIntegerField(null=True,blank=True)
     class Meta:
         unique_together = ("zone", "code")
         ordering = ["zone", "code"]
-
+        constraints = [models.UniqueConstraint(fields=["row", "col"], name="unique_slot-position")]
     def __str__(self):
         return f"{self.zone.zone_name} - {self.code}"
 
